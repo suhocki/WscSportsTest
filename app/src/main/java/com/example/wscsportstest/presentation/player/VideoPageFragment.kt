@@ -95,6 +95,7 @@ class VideoPageFragment : Fragment() {
                 
                 addListener(object : Player.Listener {
                     override fun onPlaybackStateChanged(playbackState: Int) {
+                        binding.progressBar.visibility = if (playbackState == Player.STATE_BUFFERING) View.VISIBLE else View.GONE
                         when (playbackState) {
                             Player.STATE_READY -> if (isActive) startProgressUpdate()
                             Player.STATE_ENDED -> onVideoEnded?.invoke()
