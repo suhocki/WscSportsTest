@@ -1,17 +1,15 @@
 package com.example.wscsportstest.presentation.player
 
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.widget.ViewPager2
 import com.example.wscsportstest.databinding.FragmentPlayerBinding
+import com.example.wscsportstest.domain.model.Match
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class PlayerFragment : Fragment() {
@@ -19,7 +17,6 @@ class PlayerFragment : Fragment() {
     private var _binding: FragmentPlayerBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: PlayerViewModel by viewModels()
     private var adapter: PlayerAdapter? = null
 
     override fun onCreateView(
@@ -34,16 +31,14 @@ class PlayerFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val matchId = arguments?.getString("matchId") ?: return
-        viewModel.loadMatch(matchId)
+        val match = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arguments?.getParcelable("match", Match::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            arguments?.getParcelable("match")
+        } ?: return
 
-        lifecycleScope.launch {
-            viewModel.match.collectLatest { match ->
-                if (match != null) {
-                    setupViewPager(match.pages)
-                }
-            }
-        }
+        setupViewPager(match.pages)
     }
 
     private fun setupViewPager(pages: List<com.example.wscsportstest.domain.model.MatchPage>) {

@@ -27,7 +27,7 @@ class ScoresFragment : Fragment() {
                     viewModel = viewModel,
                     onMatchClick = { match ->
                         val bundle = Bundle().apply {
-                            putString("matchId", match.id)
+                            putParcelable("match", match)
                         }
                         findNavController().navigate(
                             R.id.action_scoresFragment_to_playerFragment,

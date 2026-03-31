@@ -1,5 +1,7 @@
 package com.example.wscsportstest.presentation.scores
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,6 +68,7 @@ fun ScoresScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ScoresList(
     groupedMatches: Map<String, List<Match>>,
@@ -77,8 +80,11 @@ fun ScoresList(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         groupedMatches.forEach { (leagueName, matches) ->
-            item {
-                LeagueHeader(leagueName = leagueName, leagueLogo = matches.firstOrNull()?.leagueLogo ?: "")
+            stickyHeader {
+                LeagueHeader(
+                    leagueName = leagueName,
+                    leagueLogo = matches.firstOrNull()?.leagueLogo ?: ""
+                )
             }
             items(matches) { match ->
                 MatchItem(match = match, onClick = { onMatchClick(match) })
@@ -93,6 +99,7 @@ fun LeagueHeader(leagueName: String, leagueLogo: String) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
             .padding(vertical = 8.dp)
     ) {
         AsyncImage(

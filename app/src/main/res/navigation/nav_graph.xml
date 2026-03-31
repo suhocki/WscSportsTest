@@ -21,7 +21,7 @@
         android:label="Player"
         tools:layout="@layout/fragment_player">
         <argument
-            android:name="matchId"
-            app:argType="string" />
+            android:name="match"
+            app:argType="com.example.wscsportstest.domain.model.Match" />
     </fragment>
 </navigation>
