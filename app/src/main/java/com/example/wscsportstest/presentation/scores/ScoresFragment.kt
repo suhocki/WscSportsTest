@@ -4,7 +4,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -23,6 +26,12 @@ class ScoresFragment : Fragment() {
     ): View {
         return ComposeView(requireContext()).apply {
             setContent {
+                val darkTheme = isSystemInDarkTheme()
+                SideEffect {
+                    val window = requireActivity().window
+                    WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = !darkTheme
+                }
+
                 ScoresScreen(
                     viewModel = viewModel,
                     onMatchClick = { match ->

@@ -6,6 +6,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.OptIn
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -70,6 +73,17 @@ class VideoPageFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupUI()
+
+        // Handle system bar insets for the score text
+        ViewCompat.setOnApplyWindowInsetsListener(binding.tvScore) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                // Should be below status bar + progress container area
+                // Progress container is at systemBars.top + 8dp margin + 4dp height + 8dp spacing
+                topMargin = systemBars.top + resources.getDimensionPixelSize(R.dimen.video_page_score_margin_top)
+            }
+            insets
+        }
     }
 
     private fun setupUI() {

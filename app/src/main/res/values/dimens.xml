@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="progress_segment_margin">2dp</dimen>
+    <dimen name="progress_container_margin_top">8dp</dimen>
+    <dimen name="video_page_score_margin_top">24dp</dimen>
 </resources>
