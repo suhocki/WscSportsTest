@@ -1,22 +1,48 @@
 package com.example.wscsportstest.data.repository
 
-import com.example.wscsportstest.data.model.Response
-import com.example.wscsportstest.data.remote.WscApi
+import com.example.wscsportstest.data.remote.WscApiService
+import com.example.wscsportstest.domain.model.Match
+import com.example.wscsportstest.domain.model.MatchPage
 import javax.inject.Inject
 import javax.inject.Singleton
 
+interface WscRepository {
+    suspend fun getMatchesGroupedByLeague(): Map<String, List<Match>>
+}
+
 @Singleton
-class WscRepository @Inject constructor(
-    private val api: WscApi
-) {
-    suspend fun getGames(): List<Response> {
-        return try {
-            val root = api.getGames()
-            root.response.filter { 
-                it.wscGame?.primeStory != null && it.wscGame.primeStory.pages?.isNotEmpty() == true
+class WscRepositoryImpl @Inject constructor(
+    private val apiService: WscApiService
+) : WscRepository {
+
+    override suspend fun getMatchesGroupedByLeague(): Map<String, List<Match>> {
+        val root = apiService.getGames()
+        return root.response
+            .filter { it.wscGame?.primeStory?.pages != null && it.wscGame.primeStory.pages.isNotEmpty() }
+            .map { response ->
+                val pages = response.wscGame!!.primeStory!!.pages!!.map { page ->
+                    MatchPage(
+                        videoUrl = page.videoUrl ?: "",
+                        title = page.title ?: "",
+                        duration = page.duration ?: 0L,
+                        homeScore = page.homeScore ?: 0L,
+                        awayScore = page.awayScore ?: 0L
+                    )
+                }
+                val lastPage = pages.last()
+                Match(
+                    id = response.wscGame.gameId ?: response.wscgameId ?: "",
+                    homeTeamName = response.teams?.home?.name ?: "",
+                    awayTeamName = response.teams?.away?.name ?: "",
+                    homeTeamLogo = response.teams?.home?.logo ?: "",
+                    awayTeamLogo = response.teams?.away?.logo ?: "",
+                    homeScore = lastPage.homeScore,
+                    awayScore = lastPage.awayScore,
+                    leagueName = response.league?.name ?: "Unknown League",
+                    leagueLogo = response.league?.logo ?: "",
+                    pages = pages
+                )
             }
-        } catch (e: Exception) {
-            emptyList()
-        }
+            .groupBy { it.leagueName }
     }
 }

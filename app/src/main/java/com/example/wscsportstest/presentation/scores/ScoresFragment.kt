@@ -6,10 +6,16 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import com.example.wscsportstest.R
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class ScoresFragment : Fragment() {
+
+    private val viewModel: ScoresViewModel by viewModels()
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -17,7 +23,18 @@ class ScoresFragment : Fragment() {
     ): View {
         return ComposeView(requireContext()).apply {
             setContent {
-                // ScoresScreen()
+                ScoresScreen(
+                    viewModel = viewModel,
+                    onMatchClick = { match ->
+                        val bundle = Bundle().apply {
+                            putString("matchId", match.id)
+                        }
+                        findNavController().navigate(
+                            R.id.action_scoresFragment_to_playerFragment,
+                            bundle
+                        )
+                    }
+                )
             }
         }
     }
