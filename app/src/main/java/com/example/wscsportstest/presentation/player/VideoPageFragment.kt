@@ -95,7 +95,9 @@ class VideoPageFragment : Fragment() {
                 
                 addListener(object : Player.Listener {
                     override fun onPlaybackStateChanged(playbackState: Int) {
-                        binding.progressBar.visibility = if (playbackState == Player.STATE_BUFFERING) View.VISIBLE else View.GONE
+                        _binding?.let { b ->
+                            b.progressBar.visibility = if (playbackState == Player.STATE_BUFFERING) View.VISIBLE else View.GONE
+                        }
                         when (playbackState) {
                             Player.STATE_READY -> if (isActive) startProgressUpdate()
                             Player.STATE_ENDED -> onVideoEnded?.invoke()
@@ -126,18 +128,20 @@ class VideoPageFragment : Fragment() {
                     val progress = p.currentPosition.toFloat() / p.duration
                     onProgressUpdate?.invoke(progress)
                 }
-                binding.root.postDelayed(this, 32)
+                _binding?.root?.postDelayed(this, 32)
             }
         }
     }
 
     private fun startProgressUpdate() {
-        binding.root.removeCallbacks(progressRunnable)
-        binding.root.post(progressRunnable)
+        _binding?.root?.let {
+            it.removeCallbacks(progressRunnable)
+            it.post(progressRunnable)
+        }
     }
 
     private fun stopProgressUpdate() {
-        binding.root.removeCallbacks(progressRunnable)
+        _binding?.root?.removeCallbacks(progressRunnable)
     }
 
     private fun releasePlayer() {
@@ -146,14 +150,32 @@ class VideoPageFragment : Fragment() {
         player = null
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) {
+            initializePlayer()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
-        initializePlayer()
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.M || player == null) {
+            initializePlayer()
+        }
     }
 
     override fun onPause() {
         super.onPause()
-        releasePlayer()
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.M) {
+            releasePlayer()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) {
+            releasePlayer()
+        }
     }
 
     override fun onDestroyView() {

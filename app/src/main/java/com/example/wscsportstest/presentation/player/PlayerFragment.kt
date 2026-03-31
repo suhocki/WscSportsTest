@@ -48,6 +48,13 @@ class PlayerFragment : Fragment() {
         binding.btnClose.setOnClickListener {
             findNavController().popBackStack()
         }
+
+        // Ensure the first page starts playing
+        binding.viewPager.post {
+            if (lastPosition == -1) {
+                handlePageChange(0)
+            }
+        }
     }
 
     private fun setupViewPager(match: Match) {
