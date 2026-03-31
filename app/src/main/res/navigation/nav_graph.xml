@@ -8,8 +8,7 @@
     <fragment
         android:id="@+id/scoresFragment"
         android:name="com.example.wscsportstest.presentation.scores.ScoresFragment"
-        android:label="Scores"
-        tools:layout="@layout/fragment_scores">
+        android:label="Scores">
         <action
             android:id="@+id/action_scoresFragment_to_playerFragment"
             app:destination="@id/playerFragment" />

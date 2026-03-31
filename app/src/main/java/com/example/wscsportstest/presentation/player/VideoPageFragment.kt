@@ -196,9 +196,4 @@ class VideoPageFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
-
-    @OptIn(UnstableApi::class)
-    fun setResizeMode(mode: Int) {
-        binding.playerView.resizeMode = mode
-    }
 }

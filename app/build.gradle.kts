@@ -63,7 +63,6 @@ dependencies {
     // Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.hilt.navigation.compose)
 
     // Media3
     implementation(libs.media3.exoplayer)
@@ -78,7 +77,6 @@ dependencies {
     // Navigation
     implementation(libs.navigation.fragment.ktx)
     implementation(libs.navigation.ui.ktx)
-    implementation(libs.navigation.compose)
 
     // Fragment
     implementation(libs.androidx.fragment.ktx)

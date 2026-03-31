@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.wscsportstest.R
+import com.example.wscsportstest.ui.theme.WscSportsTestTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -32,18 +33,20 @@ class ScoresFragment : Fragment() {
                     WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = !darkTheme
                 }
 
-                ScoresScreen(
-                    viewModel = viewModel,
-                    onMatchClick = { match ->
-                        val bundle = Bundle().apply {
-                            putParcelable("match", match)
+                WscSportsTestTheme(darkTheme = darkTheme) {
+                    ScoresScreen(
+                        viewModel = viewModel,
+                        onMatchClick = { match ->
+                            val bundle = Bundle().apply {
+                                putParcelable("match", match)
+                            }
+                            findNavController().navigate(
+                                R.id.action_scoresFragment_to_playerFragment,
+                                bundle
+                            )
                         }
-                        findNavController().navigate(
-                            R.id.action_scoresFragment_to_playerFragment,
-                            bundle
-                        )
-                    }
-                )
+                    )
+                }
             }
         }
     }
