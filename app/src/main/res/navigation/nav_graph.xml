@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/scoresFragment">
+
+    <fragment
+        android:id="@+id/scoresFragment"
+        android:name="com.example.wscsportstest.presentation.scores.ScoresFragment"
+        android:label="Scores"
+        tools:layout="@layout/fragment_scores">
+        <action
+            android:id="@+id/action_scoresFragment_to_playerFragment"
+            app:destination="@id/playerFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/playerFragment"
+        android:name="com.example.wscsportstest.presentation.player.PlayerFragment"
+        android:label="Player"
+        tools:layout="@layout/fragment_player">
+        <argument
+            android:name="matchId"
+            app:argType="string" />
+    </fragment>
+</navigation>
