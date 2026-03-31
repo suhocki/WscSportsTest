@@ -5,8 +5,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2
+import com.example.wscsportstest.R
 import com.example.wscsportstest.databinding.FragmentPlayerBinding
 import com.example.wscsportstest.domain.model.Match
 import dagger.hilt.android.AndroidEntryPoint
@@ -38,44 +41,89 @@ class PlayerFragment : Fragment() {
             arguments?.getParcelable("match")
         } ?: return
 
-        setupViewPager(match.pages)
+        setupViewPager(match)
+        setupProgressBars(match.pages.size)
+        
+        binding.btnClose.setOnClickListener {
+            findNavController().popBackStack()
+        }
     }
 
-    private fun setupViewPager(pages: List<com.example.wscsportstest.domain.model.MatchPage>) {
-        adapter = PlayerAdapter(pages)
+    private fun setupViewPager(match: Match) {
+        adapter = PlayerAdapter(this, match.pages)
         binding.viewPager.adapter = adapter
         binding.viewPager.orientation = ViewPager2.ORIENTATION_VERTICAL // TikTok style
 
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
-                // Stop other players, play current
-                for (i in 0 until (adapter?.itemCount ?: 0)) {
-                    val player = adapter?.getPlayer(i)
-                    if (i == position) {
-                        player?.seekTo(0)
-                        player?.playWhenReady = true
-                    } else {
-                        player?.playWhenReady = false
-                    }
-                }
+                updateProgressState(position)
+                // Fragment might not be immediately available, so we try to attach later if needed
+                // But usually for the current page it should be there or coming soon.
+                view?.post { attachProgressUpdater(position) }
             }
         })
     }
 
-    override fun onPause() {
-        super.onPause()
-        adapter?.getPlayer(binding.viewPager.currentItem)?.playWhenReady = false
+    private fun attachProgressUpdater(position: Int) {
+        val fragment = childFragmentManager.findFragmentByTag("f$position") as? VideoPageFragment
+        fragment?.onProgressUpdate = { progress ->
+            val activeView = binding.llProgressContainer.getChildAt(position)
+            activeView?.background?.level = (progress * 10000).toInt()
+        }
+        fragment?.onVideoEnded = {
+            val nextItem = binding.viewPager.currentItem + 1
+            if (nextItem < (adapter?.itemCount ?: 0)) {
+                binding.viewPager.currentItem = nextItem
+            } else {
+                // If it's the last video, maybe close the player or just stay?
+                // Requirements don't specify, stay for now or close.
+                // findNavController().popBackStack()
+            }
+        }
     }
 
-    override fun onResume() {
-        super.onResume()
-        adapter?.getPlayer(binding.viewPager.currentItem)?.playWhenReady = true
+    private fun setupProgressBars(size: Int) {
+        binding.llProgressContainer.removeAllViews()
+        val margin = resources.getDimensionPixelSize(R.dimen.progress_segment_margin)
+        for (i in 0 until size) {
+            val progressView = View(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    1f
+                ).apply {
+                    setMargins(margin, 0, margin, 0)
+                }
+                setBackgroundResource(R.drawable.bg_progress_segment_empty)
+            }
+            binding.llProgressContainer.addView(progressView)
+        }
+        updateProgressState(0)
+    }
+
+    private fun updateProgressState(currentPosition: Int) {
+        for (i in 0 until binding.llProgressContainer.childCount) {
+            val view = binding.llProgressContainer.getChildAt(i)
+            when {
+                i < currentPosition -> {
+                    view.setBackgroundResource(R.drawable.bg_progress_segment_full)
+                    view.background.level = 10000
+                }
+                i == currentPosition -> {
+                    view.setBackgroundResource(R.drawable.bg_progress_segment_active)
+                    view.background.level = 0
+                }
+                else -> {
+                    view.setBackgroundResource(R.drawable.bg_progress_segment_empty)
+                    view.background.level = 0
+                }
+            }
+        }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        adapter?.releaseAll()
         _binding = null
     }
 }
