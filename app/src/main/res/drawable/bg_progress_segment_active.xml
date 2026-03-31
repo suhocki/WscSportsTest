@@ -8,8 +8,8 @@
     </item>
     <item>
         <clip
-            android:clipOrientation="horizontal"
-            android:gravity="left">
+            android:clipOrientation="vertical"
+            android:gravity="top">
             <shape android:shape="rectangle">
                 <corners android:radius="2dp" />
                 <solid android:color="@android:color/white" />

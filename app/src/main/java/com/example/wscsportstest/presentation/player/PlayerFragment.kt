@@ -43,8 +43,8 @@ class PlayerFragment : Fragment() {
         val window = requireActivity().window
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
 
-        // Handle system bar insets for the progress container
-        ViewCompat.setOnApplyWindowInsetsListener(binding.llProgressContainer) { v, insets ->
+        // Handle system bar insets for the close button
+        ViewCompat.setOnApplyWindowInsetsListener(binding.btnClose) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 topMargin = systemBars.top + resources.getDimensionPixelSize(R.dimen.progress_container_margin_top)
@@ -125,11 +125,11 @@ class PlayerFragment : Fragment() {
         for (i in 0 until size) {
             val progressView = View(requireContext()).apply {
                 layoutParams = LinearLayout.LayoutParams(
-                    0,
                     LinearLayout.LayoutParams.MATCH_PARENT,
+                    0,
                     1f
                 ).apply {
-                    setMargins(margin, 0, margin, 0)
+                    setMargins(0, margin, 0, margin)
                 }
                 setBackgroundResource(R.drawable.bg_progress_segment_empty)
             }
