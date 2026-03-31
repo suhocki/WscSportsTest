@@ -21,6 +21,7 @@ class PlayerFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var adapter: PlayerAdapter? = null
+    private var lastPosition = -1
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -52,33 +53,44 @@ class PlayerFragment : Fragment() {
     private fun setupViewPager(match: Match) {
         adapter = PlayerAdapter(this, match.pages)
         binding.viewPager.adapter = adapter
-        binding.viewPager.orientation = ViewPager2.ORIENTATION_VERTICAL // TikTok style
+        binding.viewPager.orientation = ViewPager2.ORIENTATION_VERTICAL
+        binding.viewPager.offscreenPageLimit = 1 // Prefetch next/previous page
 
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
-                updateProgressState(position)
-                // Fragment might not be immediately available, so we try to attach later if needed
-                // But usually for the current page it should be there or coming soon.
-                view?.post { attachProgressUpdater(position) }
+                handlePageChange(position)
             }
         })
     }
 
-    private fun attachProgressUpdater(position: Int) {
-        val fragment = childFragmentManager.findFragmentByTag("f$position") as? VideoPageFragment
-        fragment?.onProgressUpdate = { progress ->
+    private fun handlePageChange(position: Int) {
+        updateProgressState(position)
+        
+        // Pause previous fragment
+        if (lastPosition != -1 && lastPosition != position) {
+            val prevFragment = childFragmentManager.findFragmentByTag("f$lastPosition") as? VideoPageFragment
+            prevFragment?.pause()
+        }
+
+        // Play current fragment
+        val currentFragment = childFragmentManager.findFragmentByTag("f$position") as? VideoPageFragment
+        currentFragment?.play()
+        attachProgressUpdater(position, currentFragment)
+        
+        lastPosition = position
+    }
+
+    private fun attachProgressUpdater(position: Int, fragment: VideoPageFragment?) {
+        val activeFragment = fragment ?: (childFragmentManager.findFragmentByTag("f$position") as? VideoPageFragment)
+        activeFragment?.onProgressUpdate = { progress ->
             val activeView = binding.llProgressContainer.getChildAt(position)
             activeView?.background?.level = (progress * 10000).toInt()
         }
-        fragment?.onVideoEnded = {
+        activeFragment?.onVideoEnded = {
             val nextItem = binding.viewPager.currentItem + 1
             if (nextItem < (adapter?.itemCount ?: 0)) {
                 binding.viewPager.currentItem = nextItem
-            } else {
-                // If it's the last video, maybe close the player or just stay?
-                // Requirements don't specify, stay for now or close.
-                // findNavController().popBackStack()
             }
         }
     }

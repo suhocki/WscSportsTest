@@ -33,10 +33,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.request.CachePolicy
+import coil.request.ImageRequest
 import com.example.wscsportstest.domain.model.Match
 
 @Composable
@@ -103,7 +106,11 @@ fun LeagueHeader(leagueName: String, leagueLogo: String) {
             .padding(vertical = 8.dp)
     ) {
         AsyncImage(
-            model = leagueLogo,
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(leagueLogo)
+                .crossfade(true)
+                .diskCachePolicy(CachePolicy.ENABLED)
+                .build(),
             contentDescription = null,
             modifier = Modifier
                 .size(32.dp)
@@ -151,7 +158,11 @@ fun TeamInfo(name: String, logo: String, modifier: Modifier = Modifier, isEnd: B
         horizontalAlignment = if (isEnd) Alignment.End else Alignment.Start
     ) {
         AsyncImage(
-            model = logo,
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(logo)
+                .crossfade(true)
+                .diskCachePolicy(CachePolicy.ENABLED)
+                .build(),
             contentDescription = null,
             modifier = Modifier.size(40.dp),
             contentScale = ContentScale.Fit

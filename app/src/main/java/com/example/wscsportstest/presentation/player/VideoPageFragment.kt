@@ -10,11 +10,16 @@ import androidx.fragment.app.Fragment
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.example.wscsportstest.R
 import com.example.wscsportstest.databinding.FragmentVideoPageBinding
 import com.example.wscsportstest.domain.model.MatchPage
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class VideoPageFragment : Fragment() {
 
     private var _binding: FragmentVideoPageBinding? = null
@@ -23,8 +28,13 @@ class VideoPageFragment : Fragment() {
     private var player: ExoPlayer? = null
     private var matchPage: MatchPage? = null
     
+    @Inject
+    lateinit var dataSourceFactory: DataSource.Factory
+
     var onProgressUpdate: ((Float) -> Unit)? = null
     var onVideoEnded: (() -> Unit)? = null
+
+    private var isActive = false
 
     companion object {
         private const val ARG_PAGE = "arg_page"
@@ -69,20 +79,24 @@ class VideoPageFragment : Fragment() {
         }
     }
 
+    @OptIn(UnstableApi::class)
     private fun initializePlayer() {
         val page = matchPage ?: return
         if (player == null) {
             player = ExoPlayer.Builder(requireContext()).build().apply {
-                setMediaItem(MediaItem.fromUri(page.videoUrl))
+                val mediaItem = MediaItem.fromUri(page.videoUrl)
+                val mediaSource = ProgressiveMediaSource.Factory(dataSourceFactory)
+                    .createMediaSource(mediaItem)
+                
+                setMediaSource(mediaSource)
                 prepare()
-                // Repeat mode is OFF to detect end of video for auto-advance
                 repeatMode = Player.REPEAT_MODE_OFF
-                playWhenReady = true
+                playWhenReady = isActive
                 
                 addListener(object : Player.Listener {
                     override fun onPlaybackStateChanged(playbackState: Int) {
                         when (playbackState) {
-                            Player.STATE_READY -> startProgressUpdate()
+                            Player.STATE_READY -> if (isActive) startProgressUpdate()
                             Player.STATE_ENDED -> onVideoEnded?.invoke()
                         }
                     }
@@ -90,6 +104,18 @@ class VideoPageFragment : Fragment() {
             }
             binding.playerView.player = player
         }
+    }
+
+    fun play() {
+        isActive = true
+        player?.playWhenReady = true
+        startProgressUpdate()
+    }
+
+    fun pause() {
+        isActive = false
+        player?.playWhenReady = false
+        stopProgressUpdate()
     }
 
     private val progressRunnable = object : Runnable {
